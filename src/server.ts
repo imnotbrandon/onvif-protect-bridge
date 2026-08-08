@@ -5,10 +5,12 @@ import { serve } from "@hono/node-server";
 import { WSDiscoveryServer } from "../ws-discovery";
 import { DeviceController } from "./controllers/DeviceController";
 import { MediaController } from "./controllers/MediaController";
+import { SnapshotController } from "./controllers/SnapshotController";
 import { Config } from "./config/Config";
 import { loadCameraFromEnv } from "./config/CameraLoader";
 import { createDeviceRoutes } from "./routes/device.routes";
 import { createMediaRoutes } from "./routes/media.routes";
+import { createSnapshotRoutes } from "./routes/snapshot.routes";
 
 const config = new Config();
 const camera = loadCameraFromEnv();
@@ -69,10 +71,14 @@ const mediaController = new MediaController({
   cameras: [camera],
   host: config.rtspHost,
   rtspPort: config.rtspStreamPort,
+  onvifHost: camera.ip ?? config.hostIp,
+  onvifPort: camera.port,
 });
+const snapshotController = new SnapshotController([camera]);
 
 app.route("/onvif/device_service", createDeviceRoutes(deviceController));
 app.route("/onvif/media_service", createMediaRoutes(mediaController));
+app.route("/snapshot", createSnapshotRoutes(snapshotController));
 app.get("*", (c) => c.text("GET unsupported by ONVIF implementation", 200));
 
 const server = serve({ fetch: app.fetch, port: camera.port, hostname: "0.0.0.0" });

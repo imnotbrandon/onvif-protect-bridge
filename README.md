@@ -41,6 +41,8 @@ Edit `.env` with your RTSP URLs and network interface:
 NETWORK_INTERFACE=eth0          # your server's physical NIC (eno1, eth0, etc.)
 CAM1_RTSP_URL=rtsp://admin:password@192.168.1.x:554/stream?channel=1
 CAM2_RTSP_URL=rtsp://admin:password@192.168.1.x:554/stream?channel=2
+# Optional native JPEG endpoint; plain HTTP and HTTPS are supported
+CAM1_SNAPSHOT_URL=http://admin:password@192.168.1.x/snapshot.jpg
 # ... add as many as you need
 ```
 
@@ -100,6 +102,8 @@ Click **Deploy the stack**. Portainer will pull `eddwills95/onvif-protect-bridge
 | `CAMERA_ID` | `docker-compose.yml` | Unique ID per container (e.g. `cam1`) |
 | `CAMERA_NAME` | `docker-compose.yml` | Display name shown in Protect (e.g. `Patio`) |
 | `CAMERA_RTSP_URL` | `docker-compose.yml` | Mirrors `CAM{n}_RTSP_URL` for the container |
+| `CAMERA_SNAPSHOT_URL` | `docker-compose.yml` | Optional native JPEG URL (`http://` or `https://`) proxied for ONVIF clients |
+| `SNAPSHOT_ALLOW_INSECURE_TLS` | `docker-compose.yml` | Optional HTTPS-only self-signed certificate opt-in; defaults to `false` |
 | `CAMERA_PORT` | `docker-compose.yml` | ONVIF HTTP port (default `8080`) |
 | `CAMERA_UUID` | `docker-compose.yml` | Optional. Overrides the ONVIF device UUID, which is otherwise derived deterministically from `CAMERA_ID`. Only set this to preserve the identity of a camera whose `CAMERA_ID` you need to change. |
 | `RTSP_STREAM_PORT` | `docker-compose.yml` | mediamtx RTSP output port (default `8554`) |

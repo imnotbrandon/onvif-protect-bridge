@@ -112,6 +112,31 @@ describe("ONVIF Server Integration Tests", () => {
       expect(response).toContain("<Uri>rtsp://");
       expect(response).toContain("<InvalidAfterConnect>false</InvalidAfterConnect>");
     });
+
+    it("should report snapshot service capabilities", async () => {
+      const response = await soapRequest(
+        "/onvif/media_service",
+        '<GetServiceCapabilities xmlns="http://www.onvif.org/ver10/media/wsdl"/>'
+      );
+
+      expect(response).toContain("GetServiceCapabilitiesResponse");
+      expect(response).toContain("SnapshotUri=");
+    });
+
+    it("should handle GetSnapshotUri", async () => {
+      const response = await soapRequest(
+        "/onvif/media_service",
+        `<GetSnapshotUri xmlns="http://www.onvif.org/ver10/media/wsdl">
+          <ProfileToken>profile_cam1</ProfileToken>
+        </GetSnapshotUri>`
+      );
+
+      expect(response).toMatch(/GetSnapshotUriResponse|Snapshot URI is not configured/);
+      if (response.includes("GetSnapshotUriResponse")) {
+        expect(response).toContain("<Uri>http://");
+        expect(response).toContain("<Timeout>PT0S</Timeout>");
+      }
+    });
   });
 
   describe("Error Handling", () => {

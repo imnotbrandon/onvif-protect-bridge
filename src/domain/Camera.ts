@@ -7,6 +7,8 @@ export interface CameraConfig {
   rtspUrl: string;
   ip?: string;
   uuid?: string;
+  snapshotUrl?: string;
+  snapshotAllowInsecureTls?: boolean;
 }
 
 // Fixed namespace for this project. Never change it — the device UUIDs derived
@@ -48,6 +50,8 @@ export class Camera {
   readonly rtspUrl: string;
   readonly ip: string | undefined;
   readonly deviceUuid: string;
+  readonly snapshotUrl: string | undefined;
+  readonly snapshotAllowInsecureTls: boolean;
 
   constructor(config: CameraConfig) {
     this.id = config.id;
@@ -56,6 +60,20 @@ export class Camera {
     this.rtspUrl = config.rtspUrl;
     this.ip = config.ip;
     this.deviceUuid = config.uuid ?? uuidV5(config.id, UUID_NAMESPACE);
+    this.snapshotUrl = config.snapshotUrl;
+    this.snapshotAllowInsecureTls = config.snapshotAllowInsecureTls ?? false;
+
+    if (this.snapshotUrl) {
+      let protocol: string;
+      try {
+        protocol = new URL(this.snapshotUrl).protocol;
+      } catch {
+        throw new Error("CAMERA_SNAPSHOT_URL must be a valid HTTP or HTTPS URL");
+      }
+      if (protocol !== "http:" && protocol !== "https:") {
+        throw new Error("CAMERA_SNAPSHOT_URL must use http:// or https://");
+      }
+    }
 
     console.log(`Camera initialized: ${this.name} (${this.ip ?? "shared IP"}:${this.port}, UUID: ${this.deviceUuid})`);
   }

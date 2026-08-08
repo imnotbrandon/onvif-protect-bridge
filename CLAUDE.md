@@ -34,6 +34,8 @@ Copy `.env.template` to `.env` and fill in your RTSP URLs. Each camera is a sepa
 | `CAMERA_ID` | — | Required. Unique ID, e.g. `cam1`. Sets the ONVIF path and mediamtx stream name. |
 | `CAMERA_NAME` | — | Required. Display name shown in Protect, e.g. `Patio`. |
 | `CAMERA_RTSP_URL` | — | Required. Full RTSP URL of the upstream source camera. |
+| `CAMERA_SNAPSHOT_URL` | — | Optional native JPEG snapshot endpoint. Supports plain HTTP and HTTPS; the bridge advertises a credential-free plain HTTP proxy URL. |
+| `SNAPSHOT_ALLOW_INSECURE_TLS` | `false` | Allows invalid/self-signed certificates when fetching an HTTPS snapshot. Has no effect on plain HTTP. |
 | `MTX_PATHS_<ID>_SOURCE` | — | Same value as `CAMERA_RTSP_URL`. Tells mediamtx where to pull from. |
 | `CAMERA_PORT` | `8080` | ONVIF HTTP port. Must match the container's macvlan-assigned port. |
 | `RTSP_STREAM_PORT` | `8554` | mediamtx RTSP output port. |
@@ -53,12 +55,15 @@ src/
   routes/
     device.routes.ts   — POST /onvif/device_service → DeviceController
     media.routes.ts    — POST /onvif/media_service  → MediaController
+    snapshot.routes.ts — GET /snapshot/:profileToken.jpg → SnapshotController
   controllers/
     DeviceController   — dispatches action string → device service functions
     MediaController    — dispatches action string → media service functions; holds Camera instance
+    SnapshotController — maps snapshot profile tokens and upstream failures to HTTP responses
   services/
     device/            — one file per ONVIF device action (GetCapabilities, GetServices, …)
     media/             — one file per ONVIF media action (GetProfiles, GetStreamUri, …)
+    snapshot/          — fetches fresh JPEG images from native HTTP/HTTPS camera endpoints
   utils/
     envelope.ts        — wraps XML in a SOAP envelope
     soapParser.ts      — extracts action name from SOAP body
